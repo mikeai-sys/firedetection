@@ -95,8 +95,8 @@ fire-detection-webapp/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/yourusername/fire-detection-webapp.git
-cd fire-detection-webapp
+git clone git@github.com:mikeai-sys/firedetection.git
+cd firedetection
 ```
 
 ### 2. Create a Virtual Environment (Recommended)
