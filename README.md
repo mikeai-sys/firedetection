@@ -271,5 +271,5 @@ MIT License — feel free to use, modify, and distribute.
 ## 🙏 Acknowledgments
 
 - Fire detection dataset used for training: [Fire Detection Dataset](https://www.kaggle.com/datasets/phylake1337/fire-dataset) on Kaggle
-- MobileNetV3 architecture by Howard et al., 2019
+- MobileNetV3 architecture by Howard et al., 2026
 - Built with OpenCV and PyTorch
