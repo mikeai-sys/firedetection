@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+dist/
+build/
+
+# Virtual environment
+venv/
+.venv/
+
+# Uploads (user-generated content)
+uploads/*
+!uploads/.gitkeep
+
+# Models (large binary files)
+saved_models/*
+!saved_models/.gitkeep
+
+# Training plots (generated)
+training_plots/*
+!training_plots/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Flask
+instance/
+
+# Logs
+*.log
+/tmp/
+
+# Environment
+.env
+.env.local

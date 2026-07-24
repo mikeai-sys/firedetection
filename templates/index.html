@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FireSentinel - Fire Detection System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         HEADER
+         ═══════════════════════════════════════════════════════════ -->
+    <header class="app-header">
+        <div class="header-left">
+            <span class="logo">🔥 FireSentinel</span>
+            <span class="subtitle">Real-time Fire Detection System</span>
+        </div>
+        <div class="header-right">
+            <span class="status-indicator" id="globalStatus">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="statusText">Initializing...</span>
+            </span>
+        </div>
+    </header>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         TAB BAR
+         ═══════════════════════════════════════════════════════════ -->
+    <nav class="tab-bar">
+        <button class="tab-btn active" data-tab="camera" onclick="switchTab('camera')">
+            📷 Live Camera
+        </button>
+        <button class="tab-btn" data-tab="photo" onclick="switchTab('photo')">
+            🖼️ Photo Upload
+        </button>
+        <button class="tab-btn" data-tab="video" onclick="switchTab('video')">
+            🎬 Video Upload
+        </button>
+    </nav>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         MAIN CONTENT
+         ═══════════════════════════════════════════════════════════ -->
+    <main class="app-main">
+
+        <!-- ──── CAMERA TAB ──── -->
+        <section id="tab-camera" class="tab-content active">
+            <div class="preview-area">
+                <div class="video-container">
+                    <img id="cameraFeed" src="" alt="Server camera feed" style="display:none;" />
+                    <div class="phone-cam-wrapper" id="phoneCamWrapper" style="display:none;">
+                        <video id="phoneVideo" autoplay playsinline muted></video>
+                        <canvas id="phoneCanvas"></canvas>
+                    </div>
+                    <div class="video-placeholder" id="cameraPlaceholder">
+                        <div class="placeholder-icon">📷</div>
+                        <h3>Camera Not Active</h3>
+                        <p>Click "Server Cam" for a connected webcam, or "Phone Cam" for your device camera</p>
+                    </div>
+                </div>
+            </div>
+            <div class="controls-bar">
+                <div class="controls-left">
+                    <button class="btn btn-primary" id="btnCameraStart" onclick="startCamera()">
+                        🖥️ Server Cam
+                    </button>
+                    <button class="btn btn-secondary" id="btnPhoneCam" onclick="startPhoneCamera()">
+                        📱 Phone Cam
+                    </button>
+                    <button class="btn btn-danger" id="btnCameraStop" onclick="stopCamera()" disabled>
+                        ⏹ Stop
+                    </button>
+                    <button class="btn btn-secondary" id="btnSnapshot" onclick="captureSnapshot()" disabled>
+                        📸 Capture
+                    </button>
+                </div>
+                <div class="controls-right">
+                    <label class="slider-label">
+                        Sensitivity:
+                        <input type="range" id="sensitivitySlider" min="0.1" max="1.0" step="0.1" value="0.6"
+                               oninput="updateSensitivity(this.value)" />
+                        <span id="sensitivityValue">0.6</span>
+                    </label>
+                    <label class="mode-toggle-label">
+                        Mode:
+                        <button class="mode-toggle-btn" id="modeToggle" onclick="toggleDetectionMode()">
+                            <span class="mode-indicator" id="modeIndicator">ML</span>
+                        </button>
+                    </label>
+                    <span class="fps-display" id="fpsDisplay">FPS: --</span>
+                </div>
+            </div>
+            <div class="event-log" id="cameraEventLog">
+                <div class="log-header">
+                    <span>📋 Event Log</span>
+                    <button class="btn-small" onclick="clearLog('cameraEventLog')">Clear</button>
+                </div>
+                <div class="log-body">
+                    <div class="log-entry info">System initialized. Waiting for camera...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ──── PHOTO TAB ──── -->
+        <section id="tab-photo" class="tab-content">
+            <div class="upload-area">
+                <div class="upload-zone" id="photoUploadZone"
+                     ondrop="handlePhotoDrop(event)"
+                     ondragover="handleDragOver(event)"
+                     ondragleave="handleDragLeave(event)">
+                    <div class="upload-icon">🖼️</div>
+                    <h3>Drop an image here or click to upload</h3>
+                    <p>Supports: PNG, JPG, JPEG, BMP, TIFF (max 16 MB)</p>
+                    <input type="file" id="photoInput" accept="image/*" hidden
+                           onchange="uploadPhoto(this.files[0])" />
+                    <button class="btn btn-primary" onclick="document.getElementById('photoInput').click()">
+                        Choose Image
+                    </button>
+                </div>
+            </div>
+            <div class="results-area" id="photoResults" style="display:none;">
+                <div class="result-comparison">
+                    <div class="result-panel">
+                        <h4>Original Image</h4>
+                        <img id="originalPhoto" src="" alt="Original" />
+                    </div>
+                    <div class="result-panel">
+                        <h4>Processed Result</h4>
+                        <img id="processedPhoto" src="" alt="Processed" />
+                    </div>
+                </div>
+                <div class="result-info" id="photoResultInfo"></div>
+                <div class="result-actions">
+                    <button class="btn btn-secondary" onclick="resetPhotoTab()">Analyze Another Image</button>
+                </div>
+            </div>
+            <div class="event-log" id="photoEventLog">
+                <div class="log-header">
+                    <span>📋 Detection Results</span>
+                    <button class="btn-small" onclick="clearLog('photoEventLog')">Clear</button>
+                </div>
+                <div class="log-body">
+                    <div class="log-entry info">Upload an image to begin fire detection.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ──── VIDEO TAB ──── -->
+        <section id="tab-video" class="tab-content">
+            <div class="upload-area">
+                <div class="upload-zone" id="videoUploadZone"
+                     ondrop="handleVideoDrop(event)"
+                     ondragover="handleDragOver(event)"
+                     ondragleave="handleDragLeave(event)">
+                    <div class="upload-icon">🎬</div>
+                    <h3>Drop a video here or click to upload</h3>
+                    <p>Supports: MP4, AVI, MOV, MKV, WEBM (max 500 MB)</p>
+                    <input type="file" id="videoInput" accept="video/*" hidden
+                           onchange="uploadVideo(this.files[0])" />
+                    <button class="btn btn-primary" onclick="document.getElementById('videoInput').click()">
+                        Choose Video
+                    </button>
+                </div>
+            </div>
+            <div class="progress-area" id="videoProgress" style="display:none;">
+                <div class="progress-bar-container">
+                    <div class="progress-label">
+                        <span id="videoStatusText">Processing video...</span>
+                        <span id="videoFrameCount">0 frames</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="videoProgressFill" style="width:0%"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="results-area" id="videoResults" style="display:none;">
+                <div class="video-container">
+                    <img id="processedVideo" src="" alt="Processed video stream" />
+                </div>
+                <div class="result-info" id="videoResultInfo"></div>
+                <div class="result-actions">
+                    <button class="btn btn-secondary" onclick="resetVideoTab()">Process Another Video</button>
+                </div>
+            </div>
+            <div class="event-log" id="videoEventLog">
+                <div class="log-header">
+                    <span>📋 Processing Log</span>
+                    <button class="btn-small" onclick="clearLog('videoEventLog')">Clear</button>
+                </div>
+                <div class="log-body">
+                    <div class="log-entry info">Upload a video to begin fire detection processing.</div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         FOOTER
+         ═══════════════════════════════════════════════════════════ -->
+    <footer class="app-footer">
+        <span>🔥 FireSentinel v2.0 — ML (MobileNetV3 95.4%) + HSV Fire Detection</span>
+        <span class="footer-links">
+            <a href="#" onclick="alert('FireSentinel v2.0\n\nDetection Modes:\n• HSV Mode: Color-space based fire detection using HSV + LAB segmentation.\n• ML Mode (default): MobileNetV3-Small CNN — 95.4% accuracy, 0.992 AUC.\n  Trained on 651 images with Focal Loss + transfer learning.\n\nWater splash effects are rendered using a particle physics system.')">About</a>
+        </span>
+    </footer>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SCRIPTS
+         ═══════════════════════════════════════════════════════════ -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+</body>
+</html>
